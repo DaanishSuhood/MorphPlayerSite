@@ -181,9 +181,9 @@ details[open] summary::after { transform: rotate(-135deg); margin-top: -2px; }
 details p { color: var(--dim); padding-bottom: 12px; }
 
 /* ---------- Footer ---------- */
-.foot { border-top: 1px solid var(--line); padding: 32px 0 48px; color: var(--dim); font-size: .8rem; line-height: 1.6; }
-.foot-row p { max-width: 760px; margin: 0 0 .8em; }
-.foot-links { display: flex; gap: 20px; flex-wrap: wrap; }
+.foot { border-top: 1px solid var(--line); padding: 32px 0 48px; color: var(--dim); font-size: .8rem; line-height: 1.6; text-align: center; }
+.foot-row p { max-width: 760px; margin: 0 auto .8em; text-wrap: balance; }
+.foot-links { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; }
 
 /* ---------- Things fade up as they come into view (look.js adds .js) ---------- */
 .js .reveal { opacity: 0; transform: translateY(28px); transition: opacity .9s var(--ease), transform .9s var(--ease); }
