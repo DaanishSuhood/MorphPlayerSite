@@ -1,0 +1,24 @@
+<!doctype html>
+<!-- Renders the hero's 3D scene once on a transparent background, for tools/make_hero_still.py: public/img/hero-still.webp
+     (shown while three.js loads, and where WebGL isn't available), and the --check renders of the motion's far ends.
+     Query: w, h (size), yaw, pitch, spread (the pointer and scroll motion), t (a moment in the opening, 0 to 1). -->
+<meta charset="utf-8">
+<title>hero still</title>
+<div class="hero-stage"><canvas id="hero-canvas"></canvas></div>
+<pre id="out"></pre>
+<script>
+  (function () {
+    var q = new URLSearchParams(location.search), num = function (k, d) { return q.has(k) ? Number(q.get(k)) : d; };
+    window.MORPH_HERO_STILL = {
+      width: num("w", 1920), height: num("h", 1000),
+      pose: { yaw: num("yaw", 0), pitch: num("pitch", 0), spread: num("spread", 0) },
+      t: q.has("t") ? num("t", 1) : null,
+    };
+  })();
+</script>
+<script type="module">
+  await import("../public/hero3d.js");
+  const wait = setInterval(() => {
+    if (window.__heroStill) { clearInterval(wait); document.getElementById("out").textContent = window.__heroStill; }
+  }, 50);
+</script>

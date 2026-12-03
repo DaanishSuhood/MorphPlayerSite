@@ -2,6 +2,9 @@
 // MorphPlayerMobile's Themes.kt), with the same 3:1 rule for an accent that would be hard to see. Loaded in <head>,
 // so a theme picked on an earlier visit is in place before the page draws.
 (function () {
+  // The hero's still picture stays hidden while the 3D scene loads (hero3d.js); see styles.css.
+  document.documentElement.classList.add("hero3d");
+
   var themes = [
     // id, name, dark, screen, raised, text, textDim
     ["dark", "Dark", true, 0x101010, 0x262626, 0xE6E6E6, 0x9A9A9A],

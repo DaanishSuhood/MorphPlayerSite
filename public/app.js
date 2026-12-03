@@ -1,4 +1,5 @@
-// The theme and accent pickers, and the download buttons, which point straight at each app's latest release.
+// The theme and accent pickers, the download buttons, which point straight at each app's latest release, and the
+// sections fading up as they scroll into view.
 (function () {
   // ---------- Theme and accent pickers ----------
 
@@ -93,6 +94,27 @@
     });
   }
 
-  document.querySelectorAll(".card[data-repo]").forEach(fillCard);
+  // ---------- Sections fade up as they come into view ----------
+  // The class goes on here rather than in the page, so that if this script doesn't run, nothing stays hidden.
+
+  function reveal() {
+    var items = document.querySelectorAll(".reveal");
+    if (!("IntersectionObserver" in window)) return;
+    document.documentElement.classList.add("js");
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add("in"); seen.unobserve(e.target); }
+      });
+    }, { rootMargin: "0px 0px -8% 0px" });
+    items.forEach(function (el) { seen.observe(el); });
+  }
+
+  document.querySelectorAll("[data-repo]").forEach(fillCard);
   drawPickers();
+  reveal();
+
+  // The 3D hero (hero3d.js) normally appears within a second or two. If it hasn't after five, show its still
+  // picture rather than an empty space.
+  var stage = document.querySelector(".hero-stage");
+  if (stage) setTimeout(function () { if (!stage.classList.contains("ready")) stage.classList.add("no-gl"); }, 5000);
 })();

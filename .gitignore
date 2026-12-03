@@ -2,3 +2,4 @@
 __pycache__/
 # Netlify CLI
 .netlify/
+tools/three/node_modules/

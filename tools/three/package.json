@@ -1,0 +1,11 @@
+{
+  "private": true,
+  "description": "Builds public/vendor/three.min.js: only the parts of three.js the hero uses, minified. Run `npm install`, then `npm run build`.",
+  "scripts": {
+    "build": "esbuild entry.js --bundle --minify --format=esm --legal-comments=eof --outfile=../../public/vendor/three.min.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.187.0"
+  }
+}

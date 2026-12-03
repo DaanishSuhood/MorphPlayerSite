@@ -20,3 +20,12 @@
   for = "/*.js"
   [headers.values]
     Cache-Control = "public, max-age=3600"
+# Screenshots and three.js change rarely; a day is still short enough for a new screenshot to show up.
+[[headers]]
+  for = "/img/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+[[headers]]
+  for = "/vendor/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
