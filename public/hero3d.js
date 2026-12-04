@@ -281,8 +281,9 @@ function start() {
   const MAX_YAW = 0.11, MAX_PITCH = 0.03, MAX_SPREAD = 0.8; // tools/make_hero_still.py --check uses the same
   const moves = !calm || !!still; // the still is framed like the moving scene, so the two look alike
   const turns = moves && (!!still || matchMedia("(pointer: fine)").matches);
-  // Clicking a device focuses it; that's for a mouse, as the sections below say the same things on any screen.
-  const pointable = !still && matchMedia("(hover: hover) and (pointer: fine)").matches;
+  // Clicking or tapping a device opens it; a mouse also gets the device's name on hover. Not in the still.
+  const pointable = !still;
+  const mouse = matchMedia("(hover: hover) and (pointer: fine)").matches;
 
   // ---------- Camera: fit the devices to whatever shape the stage is ----------
   // The camera backs off along one line until the devices' outer shapes stay inside the picture in every position
@@ -396,8 +397,11 @@ function start() {
   }
   function fitFocus() {
     const saved = Object.assign({}, now);
-    const [l, r, b, t] = narrow.matches ? [-0.86, 0.86, -0.1, 0.86] : [-0.88, 0.14, -0.78, 0.78];
+    // On narrow stages the summary sits under the device: measure it with each device's own text, and keep the
+    // device above it.
+    const panelTop = (i) => { fill(i); return -1 + (2 * (info.box.offsetHeight + 0.03 * stage.clientHeight)) / stage.clientHeight; };
     devices.forEach((d, i) => {
+      const [l, r, b, t] = narrow.matches ? [-0.88, 0.88, panelTop(i), 0.88] : [-0.88, 0.14, -0.78, 0.78];
       Object.assign(now, { yaw: 0, pitch: 0, spread: 0, f0: 0, f1: 0, f2: 0, ["f" + i]: 1 });
       pose(1, false);
       rig.updateMatrixWorld(true);
@@ -417,6 +421,7 @@ function start() {
       d.aim = { dist: far, sx: (l + r) / 2 - (e[0] + e[1]) / 2, sy: (b + t) / 2 - (e[2] + e[3]) / 2 };
     });
     Object.assign(now, saved);
+    if (focused >= 0) fill(focused);
   }
 
   // Put the camera between the whole scene and the device in focus, by how far it's in focus, eased at both ends.
@@ -534,21 +539,23 @@ function start() {
   }
 
   // ---------- Pointing at a device ----------
-  // With the mouse over a device, the other screens dim and its name shows above it. Clicking it brings it into
-  // focus; clicking it again goes to its section. Clicking anywhere else in the scene, the close button or Esc
-  // brings back the whole scene, as does scrolling it out of view.
+  // Clicking or tapping a device brings it into focus; doing it again goes to its section. Clicking or tapping
+  // anywhere else in the scene, "All devices" or Esc brings back the whole scene, as does scrolling it out of view.
+  // With a mouse over a device, the other screens dim and its name shows above it.
   let focused = -1, hovered = -1, info = null, tag = null, hint = null;
   if (pointable) {
     info = summaryPanel();
-    tag = document.createElement("div");
-    tag.className = "hero-tag";
-    tag.setAttribute("aria-hidden", "true"); // the canvas is hidden from screen readers, so its label is too
-    tag.append(document.createElement("span"), document.createElement("b")); // like a section: platform, then name
-    stage.appendChild(tag);
-    // A line under the scene saying the devices can be clicked; shown once the opening is over, hidden while one is open.
+    if (mouse) {
+      tag = document.createElement("div");
+      tag.className = "hero-tag";
+      tag.setAttribute("aria-hidden", "true"); // the canvas is hidden from screen readers, so its label is too
+      tag.append(document.createElement("span"), document.createElement("b")); // like a section: platform, then name
+      stage.appendChild(tag);
+    }
+    // A line under the scene saying the devices open; shown once the opening is over, hidden while one is open.
     hint = document.createElement("p");
     hint.className = "hero-hint";
-    hint.textContent = "Click a device to see more";
+    hint.textContent = (mouse ? "Click" : "Tap") + " a device to see more";
     stage.appendChild(hint);
     const ray = new THREE.Raycaster(), at = new THREE.Vector2();
     const groups = devices.map((d) => d.group);
@@ -603,7 +610,7 @@ function start() {
   }
 
   function hover(i) {
-    if (i === hovered) return;
+    if (i === hovered || !tag) return;
     hovered = i;
     devices.forEach((_, j) => { want["h" + j] = j === i ? 1 : 0; });
     if (i >= 0) { tag.firstChild.textContent = devices[i].platform; tag.lastChild.textContent = devices[i].name; }
@@ -628,19 +635,21 @@ function start() {
     hover(-1);
     devices.forEach((_, j) => { want["f" + j] = j === i ? 1 : 0; });
     if (i >= 0) { want.yaw = 0; want.pitch = 0; }
-    stage.classList.toggle("focused", i >= 0);
     if (info) {
-      if (i >= 0) {
-        const d = devices[i], p = info.parts, ver = version(d.repo);
-        p.platform.textContent = d.platform;
-        p.name.textContent = d.name;
-        p.summary.textContent = d.summary;
-        p.needs.textContent = d.needs + (ver ? " · Version " + ver : "");
-        p.more.href = "#" + d.section;
-      }
+      if (i >= 0) fill(i);
       info.box.classList.toggle("show", i >= 0);
     }
+    stage.classList.toggle("focused", i >= 0); // on phones the stage grows to fit the summary (styles.css)
     kick();
+  }
+
+  function fill(i) {
+    const d = devices[i], p = info.parts, ver = version(d.repo);
+    p.platform.textContent = d.platform;
+    p.name.textContent = d.name;
+    p.summary.textContent = d.summary;
+    p.needs.textContent = d.needs + (ver ? " · Version " + ver : "");
+    p.more.href = "#" + d.section;
   }
 
   // ---------- Pictures, then the first frame ----------
