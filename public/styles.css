@@ -155,8 +155,9 @@ html:not(.custom-cursor) .hero-stage.pointing #hero-canvas { cursor: pointer; }
   .hero-stage > .hero-info { top: auto; bottom: 1%; left: 4%; right: 4%; width: auto; transform: translateY(16px); }
   .hero-stage > .hero-info.show { transform: none; }
   .hero-info-text, .hero-info .small { display: none; }
-  /* While a device is open on a phone, the stage grows square, leaving room for the device above its summary. */
-  .hero-stage.focused { aspect-ratio: 1 / 1; }
+  /* While a device is open on a phone, the stage grows square, leaving room for the device above its summary; it
+     shrinks back once the camera has returned to the whole scene (hero3d.js). */
+  .hero-stage.open { aspect-ratio: 1 / 1; }
   .hero-info h3 { font-size: 1.6rem; }
   .hero-info .ctas { margin-top: .6em; gap: 10px 20px; }
   .hero-info-back { margin-top: .3em; }
