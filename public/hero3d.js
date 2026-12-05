@@ -397,9 +397,9 @@ function start() {
   }
   function fitFocus() {
     const saved = Object.assign({}, now);
-    // On narrow stages the summary sits under the device: measure it with each device's own text, and keep the
-    // device above it.
-    const panelTop = (i) => { fill(i); return -1 + (2 * (info.box.offsetHeight + 0.03 * stage.clientHeight)) / stage.clientHeight; };
+    // On narrow stages the summary sits under the device, partly below the stage: lay it out with each device's own
+    // text and keep the device above where it starts.
+    const panelTop = (i) => { fill(i); return Math.max(-0.88, 1 - (2 * (info.box.offsetTop - 12)) / stage.clientHeight); };
     devices.forEach((d, i) => {
       const [l, r, b, t] = narrow.matches ? [-0.88, 0.88, panelTop(i), 0.88] : [-0.88, 0.14, -0.78, 0.78];
       Object.assign(now, { yaw: 0, pitch: 0, spread: 0, f0: 0, f1: 0, f2: 0, ["f" + i]: 1 });
@@ -507,7 +507,6 @@ function start() {
       if (Math.abs(d) > 0.0002 && !calm) { now[k] += d * RATE[k]; moving = true; } else now[k] = want[k];
     }
     draw(t);
-    settle();
     placeTag();
     if (moving && visible && !calm) requestAnimationFrame(frame);
     else running = false;
@@ -534,11 +533,7 @@ function start() {
     }, { passive: true });
     new IntersectionObserver((entries) => {
       visible = entries[0].isIntersecting;
-      if (!visible && focused >= 0) { // scrolled away: back to the whole scene at once, as nobody is watching
-        focus(-1);
-        devices.forEach((_, j) => { now["f" + j] = 0; });
-        settle();
-      }
+      if (!visible) focus(-1); // scrolled away: come back to the whole scene
       kick();
     }).observe(stage);
   }
@@ -644,15 +639,8 @@ function start() {
       if (i >= 0) fill(i);
       info.box.classList.toggle("show", i >= 0);
     }
-    stage.classList.toggle("focused", i >= 0);
-    if (i >= 0) stage.classList.add("open"); // on phones the stage grows to fit the summary (styles.css)
+    stage.classList.toggle("focused", i >= 0); // on phones the formats under the stage make way for the summary
     kick();
-  }
-
-  // The stage shrinks back only once the camera has glided all the way back to the whole scene: shrinking it at the
-  // start would refit the camera mid-glide and make the scene jump.
-  function settle() {
-    if (focused < 0 && stage.classList.contains("open") && Math.max(now.f0, now.f1, now.f2) < 0.005) stage.classList.remove("open");
   }
 
   function fill(i) {

@@ -38,8 +38,8 @@ on Netlify from `public/`. Plain HTML, CSS and JavaScript: no build step, no fra
   summary is styled like the apps' sections below (eyebrow, title, tagline, buttons; no card); its text repeats the
   page's own sections, and its version is what app.js saved in sessionStorage (no extra request). Click or tap
   outside, "All devices", Esc or scrolling away goes back. Taps work too (the hint says "Tap"; hover names are
-  mouse only); on phones the stage grows square while a device is open, and `fitFocus()` keeps the device above the
-  summary's measured height. The still and `--check` never see any of it.
+  mouse only); on phones the summary sits at the stage's foot and in the space below it, where the formats and
+  note fade out, so the page never moves, and `fitFocus()` keeps the device above it. The still and `--check` never see any of it.
 - Screenshots in `public/img/` are real: the apps (TV and phone release APKs, desktop 1.2.1 source) playing clips of Blender's *Sintel* (CC BY 3.0,
   credited in the footer) and sample music files with made-up tags. TV and phone came from the emulators (phone in
   demo mode for a 9:41 status bar; software decoding and frequent keyframes in the clips, or the emulator shows grey
